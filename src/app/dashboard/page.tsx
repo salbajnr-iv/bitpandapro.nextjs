@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -31,11 +32,17 @@ type Portfolio = {
 
 export default function DashboardPage() {
   const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
   const [portfolios, setPortfolios] = useState<Portfolio[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!authLoading && !user) {
+      router.replace('/auth/login');
+      return;
+    }
+
     const fetchPortfolios = async () => {
       if (!user) return;
       
@@ -57,10 +64,10 @@ export default function DashboardPage() {
       }
     };
 
-    if (user) {
+    if (!authLoading && user) {
       fetchPortfolios();
     }
-  }, [user]);
+  }, [authLoading, user, router]);
 
   if (authLoading || loading) {
     return (

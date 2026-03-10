@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@supabase/supabase-js';
-import type { User as SupabaseUser } from '@supabase/supabase-js';
 
 export type User = Readonly<{
   id: string;
@@ -87,6 +86,8 @@ export function useAuth() {
         }
         
         if (fullUser && !fullUser.email_confirmed_at) {
+          await supabase.auth.signOut();
+          setUser(undefined);
           return { success: false as const, error: 'Please verify your email address before logging in. Check your inbox for the verification email.' };
         }
         
@@ -118,7 +119,7 @@ export function useAuth() {
 
   const signInWithOAuth = async (provider: 'google' | 'github' | 'facebook') => {
     try {
-      const { data, error } = await supabase.auth.signInWithOAuth({
+      const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
           redirectTo: `${window.location.origin}/auth/callback`
